@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-28 16:08",
+ "groups": {
+  "NAS100": {
+   "markets": [
+    {
+     "market": "US500",
+     "home": "NAS100",
+     "since": 1467324000,
+     "version": "08ea1560cc",
+     "n": 486,
+     "win_rate": 0.3683,
+     "avg": -0.0713,
+     "total": -34.66,
+     "avg_win": 1.336,
+     "avg_loss": -0.937,
+     "pf": 0.873,
+     "max_dd": 51.93,
+     "streak": 16,
+     "t": -1.31,
+     "range": [
+      -0.1637,
+      0.022
+     ]
+    }
+   ],
+   "together": {
+    "n": 486,
+    "win_rate": 0.3683,
+    "avg": -0.0713,
+    "total": -34.66,
+    "avg_win": 1.336,
+    "avg_loss": -0.937,
+    "pf": 0.873,
+    "max_dd": 51.93,
+    "streak": 16,
+    "t": -1.31,
+    "range": [
+     -0.1637,
+     0.022
+    ]
+   },
+   "support": false
+  }
+ }
+}

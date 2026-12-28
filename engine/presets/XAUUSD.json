@@ -1,0 +1,36 @@
+{
+ "symbol": "XAUUSD",
+ "tf": "H1",
+ "methods": {
+  "trend": [
+   "t_htf"
+  ],
+  "momentum": [
+   "m_noise"
+  ],
+  "smart": [
+   "s_fvg"
+  ],
+  "liquidity": [
+   "l_eq"
+  ],
+  "volume": [
+   "v_prof"
+  ],
+  "related": [
+   "r_yield"
+  ]
+ },
+ "counted": [
+  "trend",
+  "smart",
+  "volume"
+ ],
+ "stop_floor": 1.0,
+ "stop_max": 4.0,
+ "plan": "one",
+ "t2": 2.0,
+ "confirm": "either",
+ "news_min": 30,
+ "verdict": "Failed"
+}

@@ -1,0 +1,40 @@
+{
+ "symbol": "NAS100",
+ "tf": "M15",
+ "methods": {
+  "trend": [
+   "t_orb",
+   "t_adx"
+  ],
+  "momentum": [
+   "m_noise",
+   "m_macd"
+  ],
+  "smart": [
+   "s_fvg"
+  ],
+  "liquidity": [
+   "l_day"
+  ],
+  "volume": [
+   "v_rvol"
+  ],
+  "related": [
+   "r_tech"
+  ]
+ },
+ "counted": [
+  "trend",
+  "momentum",
+  "smart",
+  "liquidity",
+  "volume"
+ ],
+ "stop_floor": 2.0,
+ "stop_max": 4.0,
+ "plan": "one",
+ "t2": 2.0,
+ "confirm": "both",
+ "news_min": 30,
+ "verdict": "Weak"
+}

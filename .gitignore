@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+/data/
+web/dist/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+logs/
+*.log
+.numba_cache/

@@ -1,0 +1,68 @@
+[
+ {
+  "at": "2026-12-27 23:41",
+  "symbol": "XAUUSD",
+  "source": "histdata",
+  "version": "d693a949b4",
+  "lock": 1713052800,
+  "data_end": 1794607140,
+  "reason": "scheduled verdict",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-27 23:50",
+  "symbol": "NAS100",
+  "source": "histdata",
+  "version": "08ea1560cc",
+  "lock": 1713052800,
+  "data_end": 1794604440,
+  "reason": "scheduled verdict",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 15:12",
+  "symbol": "XAUUSD",
+  "source": "mt5",
+  "version": "d693a949b4",
+  "lock": 1713052800,
+  "data_end": 1798441800,
+  "reason": "same frozen strategy on Pepperstone prices, same period",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 15:12",
+  "symbol": "NAS100",
+  "source": "mt5",
+  "version": "08ea1560cc",
+  "lock": 1713052800,
+  "data_end": 1798441800,
+  "reason": "same frozen strategy on Pepperstone prices, same period",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 15:58",
+  "symbol": "XAUUSD",
+  "source": "mt5",
+  "version": "panel-1",
+  "lock": 1732406400,
+  "data_end": 1798443000,
+  "reason": "strategy panel majority, published settings, rules fixed before the run, nothing tuned",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 15:58",
+  "symbol": "NAS100",
+  "source": "mt5",
+  "version": "panel-1",
+  "lock": 1732406400,
+  "data_end": 1798443000,
+  "reason": "strategy panel majority, published settings, rules fixed before the run, nothing tuned",
+  "times_opened": 1,
+  "repeat_of_same": false
+ }
+]

@@ -1,0 +1,23 @@
+/* Plumbline design system. Every screen uses these values and nothing else. See DESIGN.md. */
+:root {
+  --font: 'Inter Variable', Inter, system-ui, sans-serif;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 20px; --fs-2xl: 26px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r: 4px; --r-lg: 6px;
+  --bar: 44px; --side: 316px; --tool: 44px;
+  --ease: 170ms cubic-bezier(.2, .7, .3, 1);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #131722; --bg-2: #181c27; --bg-3: #222735; --line: #262b38; --line-2: #363c4b;
+  --text: #d6d9e1; --text-2: #979dab; --text-3: #7b8292;
+  --up: #089981; --up-t: #22b39a; --down: #f23645; --down-t: #f7626e; --accent: #4a8cff; --accent-bg: #1c2c4d; --on-accent: #0c1220; --warn: #d9a441; --warn-bg: #2b2517;
+  --shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff; --bg-2: #f7f8fa; --bg-3: #eceef3; --line: #e2e5ec; --line-2: #c9ced9;
+  --text: #171b26; --text-2: #596072; --text-3: #6f7687;
+  --up: #089981; --up-t: #067a67; --down: #f23645; --down-t: #cc1f31; --accent: #1f62e0; --accent-bg: #e4edff; --on-accent: #ffffff; --warn: #8f6206; --warn-bg: #fdf4df;
+  --shadow: 0 8px 28px rgba(23, 27, 38, .16);
+}
