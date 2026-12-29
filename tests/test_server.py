@@ -79,6 +79,15 @@ def test_without_a_password_only_this_computer_gets_in(tmp_path, monkeypatch):
     assert TestClient(app, client=("127.0.0.1", 1), headers={"x-forwarded-for": "8.8.8.8"}).get("/api/journal").status_code == 401
 
 
+def test_the_plain_phone_address_moves_to_the_secure_one(tmp_path):
+    c = TestClient(create(live=False, db=DB(tmp_path / "p.db")), client=("127.0.0.1", 1), follow_redirects=False)
+    get = lambda host, proto, path="/": c.get(path, headers={"host": host, "x-forwarded-for": "100.1.1.1", **({"x-forwarded-proto": proto} if proto == "https" else {})})      # Tailscale labels only the secure one
+    r = get("box.example.ts.net", "http")
+    assert r.status_code == 307 and r.headers["location"] == "https://box.example.ts.net/"
+    assert get("box.example.ts.net", "https").status_code != 307 and get("evil.example.com", "http").status_code != 307
+    assert get("box.example.ts.net", "http", "/api/journal").status_code == 401 and c.get("/").status_code != 307
+
+
 # ---------------------------------------------------------------- replay
 def test_replay_never_sends_the_future(client):
     c, app = client

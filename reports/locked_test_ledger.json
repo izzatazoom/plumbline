@@ -64,5 +64,38 @@
   "reason": "strategy panel majority, published settings, rules fixed before the run, nothing tuned",
   "times_opened": 1,
   "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 18:12",
+  "symbol": "NAS100",
+  "source": "mt5",
+  "version": "ideas-1",
+  "lock": 1717200000,
+  "data_end": 1798122600,
+  "reason": "three published day-trading rules, settings as published, rules fixed before the run, nothing tuned. Noise area on Nasdaq was run again with worse costs, later entries and other prices to try to break it",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 18:12",
+  "symbol": "US500",
+  "source": "mt5",
+  "version": "ideas-1",
+  "lock": 1717200000,
+  "data_end": 1798122600,
+  "reason": "three published day-trading rules, settings as published, rules fixed before the run, nothing tuned. Noise area on Nasdaq was run again with worse costs, later entries and other prices to try to break it",
+  "times_opened": 1,
+  "repeat_of_same": false
+ },
+ {
+  "at": "2026-12-28 18:12",
+  "symbol": "XAUUSD",
+  "source": "mt5",
+  "version": "ideas-1",
+  "lock": 1717200000,
+  "data_end": 1798118400,
+  "reason": "three published day-trading rules, settings as published, rules fixed before the run, nothing tuned. Noise area on Nasdaq was run again with worse costs, later entries and other prices to try to break it",
+  "times_opened": 1,
+  "repeat_of_same": false
  }
 ]

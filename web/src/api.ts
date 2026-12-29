@@ -18,7 +18,7 @@ export interface Drawing { kind: 'break' | 'zone' | 'sweep' | 'line' | 'range' |
 export interface Level { key: string; price: number; name: string; rank?: number }
 export interface Explain { summary: string; groups: Group[]; agree: number; counted: number; say: number; available: number; big: Record<string, number>; big_dir: number; regime: string; session: string; wrong_if: string; notes: string[]; drawings: Drawing[]; levels: Level[]; next_level_r: number | null }
 export interface MarketInfo { name: string; price: number; ask: number | null; prev_close: number | null; tf: TF; verdict: string; proven: boolean; counted: string[]; plan: string; version: string; data_end: number; spec: { digits: number; min_lot: number; lot_step: number; verified: boolean; note: string; contract_size: number } }
-export interface Status { state: 'live' | 'playback' | 'closed' | 'delayed' | 'disconnected'; error: string | null; market_open: boolean; now: number; last_tick: number; source: string; label: string; news: string; alerts: string; kind: string }
+export interface Status { state: 'live' | 'playback' | 'closed' | 'delayed' | 'disconnected'; error: string | null; market_open: boolean; now: number; last_tick: number; source: string; label: string; via?: string; news: string; alerts: string; kind: string }
 export interface AppState { status: Status; settings: Settings; session: string; markets: Record<Sym, MarketInfo> }
 export interface Settings { balance: number; risk_pct: number; tz: string; forming: boolean; grade_b: boolean; moves: boolean; panel: boolean; app_url: string }
 export interface NewsRow { t: number; name: string; manual?: boolean }

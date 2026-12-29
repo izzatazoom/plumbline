@@ -82,7 +82,7 @@ export function DemoPage() {
 }
 export function More() {
   const go = (page: Page) => useApp.setState({ page }), { app, sym } = useApp()
-  const rows: [Page, string, string][] = [['panel', 'Strategy vote', 'What 24 well-known strategies say right now'], ['plan', 'Game plan', 'Direction, levels and news before a session'], ['track', 'Track record', 'Results, wins and losses'], ['backtest', 'Backtest', app ? `${MARKET[sym]}: ${app.markets[sym].verdict}` : ''], ['lessons', 'Lessons', 'What each setup teaches, and what is only luck'], ['demo', 'Demo test', 'Four weeks of live checking'], ['alerts', 'Alerts', 'Telegram, push and test message'], ['settings', 'Settings', 'Account size, risk, time zone, theme']]
+  const rows: [Page, string, string][] = [['replay', 'Replay', 'Practise on past days without seeing the future'], ['panel', 'Strategy vote', 'What 24 well-known strategies say right now'], ['plan', 'Game plan', 'Direction, levels and news before a session'], ['track', 'Track record', 'Results, wins and losses'], ['backtest', 'Backtest', app ? `${MARKET[sym]}: ${app.markets[sym].verdict}` : ''], ['lessons', 'Lessons', 'What each setup teaches, and what is only luck'], ['demo', 'Demo test', 'Four weeks of live checking'], ['alerts', 'Alerts', 'Telegram, push and test message'], ['settings', 'Settings', 'Account size, risk, time zone, theme']]
   return <div className="screen"><div className="scroll"><nav className="menu-list">{rows.map(([p, n, t]) => <button key={p} className="li" onClick={() => go(p)}><span className="grow"><span className="strong">{n}</span><span className="small muted block">{t}</span></span><ChevronRight size={16} className="dim" /></button>)}</nav></div></div>
 }
 export const labelTf = TF_LABEL

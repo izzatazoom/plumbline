@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS outcomes(
 CREATE TRIGGER IF NOT EXISTS out_final BEFORE UPDATE ON outcomes WHEN OLD.final=1 BEGIN SELECT RAISE(ABORT,'result is final'); END;
 CREATE TABLE IF NOT EXISTS journal(n INTEGER PRIMARY KEY AUTOINCREMENT, created REAL, t INTEGER, symbol TEXT, dir INTEGER, signal_id TEXT,
   account TEXT, lots REAL, entry REAL, exit REAL, pnl REAL, r REAL, mood TEXT, notes TEXT);
+CREATE TRIGGER IF NOT EXISTS journal_auto_keep BEFORE DELETE ON journal WHEN OLD.account='auto' BEGIN SELECT RAISE(ABORT,'practice trades are never deleted'); END;
+CREATE TRIGGER IF NOT EXISTS journal_noise_keep BEFORE DELETE ON journal WHEN OLD.account='noise' BEGIN SELECT RAISE(ABORT,'practice trades are never deleted'); END;
 CREATE TABLE IF NOT EXISTS replays(n INTEGER PRIMARY KEY AUTOINCREMENT, created REAL, symbol TEXT, tf TEXT, t INTEGER, signal_id TEXT, answer INTEGER,
   correct INTEGER, points INTEGER, r REAL, info TEXT);
 CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT);

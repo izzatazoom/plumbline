@@ -1,11 +1,17 @@
 """The always-on loop: reads prices, runs the engine when a candle closes, follows open signals, sends alerts."""
-import asyncio, threading, time, traceback
+import asyncio, sys, threading, time, traceback
 import numpy as np
-from engine import explain as X, headlines, moves, news, pipeline as P, sessions as S, trade as TR
-from engine.config import ALL_TF, MARKETS, TF_MIN
-from engine.data import related, store
+from engine import explain as X, headlines, lessons, moves, news, pipeline as P, sessions as S, trade as TR
+from engine.config import ALL_TF, MARKETS, NAS, TF_MIN
+from engine.data import ctrader, related, store
+from engine.timeutil import to_wall
 from engine.data.mt5 import Mt5Source, Mt5Error, sync
-from . import alerts as A, power
+from . import alerts as A, power, practice as PA
+
+def price_source():
+    """cTrader once it is signed in, otherwise MT5. Linux has only cTrader. Both are Pepperstone prices and share one stored history."""
+    return ctrader.CtraderSource() if ctrader.ready() or sys.platform != "win32" else Mt5Source()
+
 
 GRACE = 3          # seconds to let the broker finish writing the closed candle
 
@@ -80,7 +86,7 @@ class Live:
         else:
             st = "live"
         return dict(state=st, error=self.error, market_open=opened, last_tick=tick, now=int(now), source=self.m.source, label=(self.playback.label if self.playback else self.m.label),
-                    news=self.news_status, alerts=self.alerts.mode, kind=self.kind)
+                    via=price_source().program, news=self.news_status, alerts=self.alerts.mode, kind=self.kind)
 
     # ---- main loop (one thread, so MT5 is only ever used from here)
     def run(self):
@@ -100,6 +106,8 @@ class Live:
         if self.src and not self.data_alerted and market_open():
             self.data_alerted = True
             self.alerts.send("data", f"PRICES STOPPED\n{why}\nThe engine keeps trying to reconnect. Do not act on old signals.")
+        if self.src and hasattr(self.src, "line"):
+            self.src.line.close()
         self.src = None
 
     def step(self):
@@ -110,14 +118,17 @@ class Live:
             if time.time() - self.last_try < 20:
                 return
             self.last_try = time.time()
-            src = Mt5Source().connect()                  # raises Mt5Error when MT5 is not open
+            src = price_source().connect()               # raises Mt5Error when prices are not available
             for s in src.symbols:
+                if src.name == "ctrader":
+                    ctrader.check(src, s)                # never mix two price sources that disagree
                 sync(src, s)
             for s in MARKETS:
                 self.m.specs[s] = src.spec(s)
             self.m.source = "mt5"
             self.m.frames.clear(); self.m.feats.clear(); self.m.tail.clear(); self.m.costs.clear()
             self.src, self.error = src, None
+            PA.begin(self.db, self.settings()["balance"])
             if self.data_alerted:
                 self.alerts.send("data", "PRICES ARE BACK\nThe engine is running again.")
                 self.data_alerted = False
@@ -171,9 +182,10 @@ class Live:
                 self.alerts.send("laptop", f"BACK ON\nPlumbline was off from {A.moment(self.last_up, tz)} to {A.moment(now, tz)}, so it missed {lost:g} market hours. "
                                  "Any setup found late is recorded but not sent, because its entry has passed.")
         self.last_up = now
+        self._morning(now, tz)
         left = power.battery()
         if left is not None and not self.on_battery and market_open(now):
-            self.alerts.send("laptop", f"LAPTOP IS ON BATTERY ({left}%)\nPlug it in. Windows can put it to sleep on battery, and then prices and alerts stop.")
+            self.alerts.send("laptop", f"LAPTOP IS ON BATTERY ({left}%)\nPlug it in. The laptop can go to sleep on battery, and then prices and alerts stop.")
         self.on_battery = left is not None and (self.on_battery or market_open(now))
 
     def _daily(self):
@@ -225,6 +237,8 @@ class Live:
         first = (since // tf + 1) * tf
         for c in range(first, end + 1, tf):
             self.on_close(s, c)
+        if s == NAS:
+            self._noise()
         half = end // 1800 * 1800
         if half > since:
             self._panel(s, half)
@@ -258,11 +272,55 @@ class Live:
                 continue
             self.db.add_signals(self.kind, [x], self.m.source)
             self.hub.push(dict(type="signal", id=x["id"], symbol=s, kind=self.kind))
+            why = X.summary(f, dec, p, f["n"] - 1, x["dir"])
+            note = self._practice_in(x, why)
             if fresh and self.tells(x):
-                why = X.summary(f, dec, p, f["n"] - 1, x["dir"])
-                self.alerts.send("signal", A.signal_text(x, why, self.m.specs[s], self.settings(), p.verdict, self.link(x["id"])), x["id"], practice=bool(self.playback))
+                self.alerts.send("signal", A.signal_text(x, why, self.m.specs[s], self.settings(), p.verdict, self.link(x["id"])) + note, x["id"], practice=bool(self.playback))
         if fresh and not sig and self.settings().get("forming"):
             self._forming(s, f, dec, p)
+
+    def _noise(self):
+        if self.kind != "live":
+            return
+        try:
+            PA.noise(self.db, self.m, self.now(), self.settings()["risk_pct"], self.m.specs[NAS])
+        except Exception:                                # practice must never stop prices or signals
+            traceback.print_exc()
+
+    def _morning(self, now, tz):
+        """Once a day from 9 in the morning, owner's time: what the practice accounts did overnight."""
+        w = int(to_wall([int(now)], tz)[0])
+        day = w // 86400
+        if w % 86400 < 9 * 3600 or self.db.get("morning") == day:
+            return
+        self.db.set("morning", day)
+        text = PA.summary_text(self.db, now - 86400)
+        if text:
+            self.alerts.send("summary", text)
+
+    def _practice_in(self, x, why):
+        """The practice account takes the setup, on paper. A problem here must never hold back an alert."""
+        if self.kind != "live":
+            return ""
+        try:
+            z = self.settings()
+            n = PA.take(self.db, x, self.m.specs[x["symbol"]], z["risk_pct"], why)
+            j = self.db.q("SELECT lots,notes FROM journal WHERE n=?", n)[0] if n else None
+            return "" if not j else f"\nPractice account: took it, {j['lots']:g} lots." if j["lots"] else f"\nPractice account: {j['notes'][0].lower() + j['notes'][1:]}"
+        except Exception:
+            traceback.print_exc()
+            return ""
+
+    def _practice_out(self, x, upd, m1):
+        if self.kind != "live":
+            return ""
+        try:
+            y = {**x, **upd}
+            got = PA.finish(self.db, x, self.m.specs[x["symbol"]], upd["status"], upd["r"], upd["fill"], lessons.review(y, m1, X.loss_review))
+            return "" if not got else f"\nPractice account: {'+' if got[0] >= 0 else '-'}${abs(got[0]):,.2f}, now ${got[1]:,.2f}."
+        except Exception:
+            traceback.print_exc()
+            return ""
 
     def tells(self, x):
         """A and A+ go to the phone. Grade B only when the owner switched it on."""
@@ -303,9 +361,10 @@ class Live:
                 if tell:
                     self.alerts.send("t1", A.follow_text("t1", x, spec, self.settings()), x["id"], practice=bool(self.playback))
             if st != "open":
+                note = self._practice_out(x, upd, m1)
                 self.hub.push(dict(type="follow", id=x["id"], what=st))
                 if tell:
-                    self.alerts.send(st, A.follow_text(st, x, spec, self.settings()), x["id"], practice=bool(self.playback))
+                    self.alerts.send(st, A.follow_text(st, x, spec, self.settings()) + note, x["id"], practice=bool(self.playback))
 
     def _measure(self, x, m1):
         dist = x["dist"]

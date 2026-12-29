@@ -19,7 +19,18 @@ Average result per trade, after spread, slippage and commission. 1R is the amoun
 | Following the majority of 24 published strategies, gold | 964 | −0.05R | No clear edge |
 | Following the majority of 24 published strategies, Nasdaq | 774 | +0.02R | No clear edge |
 
-The broker-price rows cover mostly the same period as the first test, so they are a check, not new proof.
+**A published idea, tested unchanged:** the "noise area" day-trading rule (published 2024) on the Nasdaq.
+
+| Period | Trades | Average per trade, after costs |
+|---|---|---|
+| Since June 2017 | 2,048 | +0.053% (likely range +0.033% to +0.074%) |
+| Since it was published, June 2024 | 546 | +0.041% (range from just below zero to +0.091%) |
+| Another company's prices, since 2010 | 3,102 | +0.026% |
+| S&P 500, since publication | 586 | +0.006% |
+
+It is the best lead so far, and still **unproven**: telling a real edge from luck would take roughly 840 new trades, about four years. A paper account is set up to follow it. Two other published rules tested the same way did not hold up.
+
+The broker-price rows in the first table cover mostly the same period as the first test, so they are a check, not new proof.
 
 ## How it avoids fooling itself
 - **The pass rules came first.** Seven rules were written down before any strategy was tested: [PLAN.md](PLAN.md).
@@ -30,7 +41,8 @@ The broker-price rows cover mostly the same period as the first test, so they ar
 - **Luck measured in weeks.** The bootstrap resamples whole weeks, because trades close together are related.
 - **No looking ahead.** Tests cut off the future at random points and check that nothing before the cut changes.
 - **One engine.** Backtest, live, replay and track record call the same code, and tests check that they match.
-- **Losses stay.** The database itself refuses to change or delete a live signal.
+- **Losses stay.** The database itself refuses to change or delete a live signal or a paper trade.
+- **No mixed sources.** Prices from a second platform join the history only after both agree over the same days.
 
 ## What is inside
 | Folder | What it does |
@@ -48,7 +60,7 @@ Good places to start reading: [the signal engine](engine/pipeline.py), [the trad
 <p><img src="pictures/phone-chart.png" width="260" alt="The chart on a phone"> <img src="pictures/phone-loss.png" width="260" alt="A losing trade, kept on record"></p>
 
 ## Run it
-Windows, Python 3.12 and Node.js. Double-click `start.bat`, or see [SETUP.md](SETUP.md). Price history is not included, because it belongs to the data providers.
+On Windows, double-click `start.bat`. On Arch Linux, run `setup-arch.sh`, then `start.sh`. The Linux version has not been tried on a real Linux machine yet. See [SETUP.md](SETUP.md). Price history is not included, because it belongs to the data providers.
 
 Tests that need no price data:
 
@@ -62,8 +74,9 @@ The rest skip themselves until prices are downloaded.
 I set the goals and the rules, made the decisions, and ran it against a live demo feed.
 
 ## What is next
-1. Run the unchanged strategies on more markets.
-2. If they fail there too, retire them and test a new idea the same way.
+1. Move live prices from MetaTrader 5 (Windows only) to cTrader, with a view-only key. The connection is built and tested against a pretend server, and waits for cTrader's approval.
+2. Follow the noise-area rule and the original signals on separate paper accounts.
+3. Run the unchanged strategies on more markets. If they fail there too, retire them.
 
 ## Please note
 This is a personal research project, not financial advice. Past results do not predict future ones. No licence is granted for reuse.

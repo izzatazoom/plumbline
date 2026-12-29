@@ -10,6 +10,7 @@ import { Journal, LogTrade } from './screens/journal'
 import { Replay } from './screens/replay'
 import { PanelPage } from './screens/panel'
 import { Lessons } from './screens/lessons'
+import { Today } from './screens/today'
 import { AlertsPage, DemoPage, GamePlan, More, SettingsPage } from './screens/more'
 import { Tour } from './ui/tour'
 
@@ -22,7 +23,7 @@ const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest?.('inpu
 
 export default function App() {
   const s = useApp(), { app, error, login, sym, page, tab, side, sel, toast, tour, rev } = s, mobile = useMobile()
-  const [sheet, setSheet] = useState(false), [keys, setKeys] = useState(false), [stab, setStab] = useState<'now' | 'plan'>('now'), [res, setRes] = useState<{ x: number; y: number; w: number; h: number }[]>([])
+  const [sheet, setSheet] = useState(false), [keys, setKeys] = useState(false), [stab, setStab] = useState<'now' | 'plan' | 'today'>('now'), [res, setRes] = useState<{ x: number; y: number; w: number; h: number }[]>([])
   const [beat, setBeat] = useState(0), now = useGet<Now>(app ? '/now' : null, { symbol: sym }, [rev, beat]), area = useRef<HTMLDivElement>(null)
   const closeSheet = useCallback(() => { setSheet(false); useApp.getState().pick(null) }, [])
 
@@ -59,7 +60,7 @@ export default function App() {
   const chart = <div className="chart-area" ref={area}><ChartView mobile={mobile} reserve={res} /><Corner now={now.data} onOpen={mobile ? () => setSheet(true) : undefined} /></div>
   const extra = <><LearnCard /><LogTrade /><Tour />{toast && <div className="toast" role="status">{toast}</div>}</>
   if (mobile) {
-    const P = { signals: Signals, replay: Replay, journal: Journal, more: More, plan: GamePlan, track: Track, backtest: Backtest, lessons: Lessons, panel: PanelPage, settings: SettingsPage, demo: DemoPage, alerts: AlertsPage }[page as 'more']
+    const P = { today: Today, signals: Signals, replay: Replay, journal: Journal, more: More, plan: GamePlan, track: Track, backtest: Backtest, lessons: Lessons, panel: PanelPage, settings: SettingsPage, demo: DemoPage, alerts: AlertsPage }[page as 'more']
     const mk = ['signals', 'plan', 'track', 'backtest', 'lessons', 'panel'].includes(page)
     return <div className={`phone ${sheet && page === 'chart' ? 'with-sheet' : ''}`}>{page === 'chart' ? <PhoneTop /> : mk ? <PhoneTop /> : null}<main className={page === 'chart' ? '' : 'hide'}>{chart}</main>{page !== 'chart' && <main><P /></main>}<PhoneTabs />
       <Sheet open={sheet && page === 'chart'} close={closeSheet} title={sel ? 'Signal' : 'Right now'}><NowCard now={now.data} error={now.error} /></Sheet>{extra}</div>
@@ -67,7 +68,7 @@ export default function App() {
   const back = () => s.set({ page: 'chart' }), T = tab ? { signals: Signals, track: Track, journal: Journal, backtest: Backtest, lessons: Lessons, panel: PanelPage }[tab] : null
   return <div className="desk"><TopBar />
     {page === 'replay' ? <Replay /> : <div className={`work ${side ? '' : 'noside'}`}><Tools /><div className="center">{chart}<BottomBar>{T && <T />}</BottomBar></div>
-      {side && <aside className="side"><Watchlist /><div className="tabs" role="tablist"><button role="tab" aria-selected={stab === 'now'} className={stab === 'now' || sel ? 'on' : ''} onClick={() => setStab('now')}>Signal</button><button role="tab" aria-selected={stab === 'plan'} className={stab === 'plan' && !sel ? 'on' : ''} onClick={() => { s.pick(null); setStab('plan') }}>Game plan</button></div><div className="scroll side-body">{stab === 'plan' && !sel ? <GamePlan /> : <NowCard now={now.data} error={now.error} />}</div></aside>}</div>}
+      {side && <aside className="side"><Watchlist /><div className="tabs" role="tablist"><button role="tab" aria-selected={stab === 'now'} className={stab === 'now' || sel ? 'on' : ''} onClick={() => setStab('now')}>Signal</button><button role="tab" aria-selected={stab === 'plan'} className={stab === 'plan' && !sel ? 'on' : ''} onClick={() => { s.pick(null); setStab('plan') }}>Game plan</button><button role="tab" aria-selected={stab === 'today'} className={stab === 'today' && !sel ? 'on' : ''} onClick={() => { s.pick(null); setStab('today') }}>Today</button></div><div className="scroll side-body">{stab === 'plan' && !sel ? <GamePlan /> : stab === 'today' && !sel ? <Today /> : <NowCard now={now.data} error={now.error} />}</div></aside>}</div>}
     <Modal open={page === 'settings'} close={back} title="Settings"><SettingsPage /></Modal><Modal open={page === 'alerts'} close={back} title="Alerts"><AlertsPage /></Modal><Modal open={page === 'demo'} close={back} title="Demo test"><DemoPage /></Modal>
     <Keys open={keys} close={() => setKeys(false)} />{extra}{tour ? null : null}</div>
 }

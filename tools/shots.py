@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:8765/"
+URL = "http://localhost:8792/"      # a throwaway copy, never the real one
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 only = set(sys.argv[2:])
 SIZES = dict(laptop=(1440, 860, 1, False), iphone=(390, 844, 2, True), android=(412, 915, 2, True), land=(844, 390, 2, True))
@@ -14,7 +14,7 @@ sig = "async(o)=>{const r=await(await fetch(`/api/signals?symbol=${o.s}&kind=bac
 def go(pg, page):                                   # open a page through the visible controls
     phone = pg.locator(".ptabs").count() > 0
     if phone:
-        if page in ("Chart", "Signals", "Replay", "Journal", "More"):
+        if page in ("Today", "Chart", "Signals", "Journal", "More"):
             pg.locator(".ptabs button", has_text=page).click()
         else:
             pg.locator(".ptabs button", has_text="More").click(); pg.locator(".menu-list button", has_text=page).first.click()
@@ -51,7 +51,9 @@ def run(jobs):
             pg = c.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
             try:
-                pg.goto(URL); pg.wait_for_selector(".chart canvas", timeout=20000); pg.wait_for_selector(".chart-busy", state="detached", timeout=20000); pg.wait_for_timeout(700)
+                pg.goto(URL); pg.wait_for_selector(".ptabs, .desk", timeout=20000)
+                if pg.locator(".ptabs").count(): pg.locator(".ptabs button", has_text="Chart").click()       # phones open on Today
+                pg.wait_for_selector(".chart canvas", timeout=20000); pg.wait_for_selector(".chart-busy", state="detached", timeout=20000); pg.wait_for_timeout(700)
                 if j["result"]:
                     i = pg.evaluate(sig, dict(s=j["sym"], r=j["result"], g=j["grade"])); pg.goto(URL + "?signal=" + i); pg.wait_for_selector(".detail", timeout=20000); pg.wait_for_timeout(1300)
                     if j["full"]: pg.locator(".grab").click(); pg.wait_for_timeout(400)
@@ -76,6 +78,8 @@ def run(jobs):
 
 
 if __name__ == "__main__":
+    import trycopy
+    trycopy.start(8792)
     todo = [j for j in JOBS if not only or j["name"] in only]
     with ThreadPoolExecutor(5) as ex:
         out = [x for r in ex.map(run, [todo[i::5] for i in range(5)]) for x in r]

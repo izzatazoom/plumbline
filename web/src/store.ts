@@ -14,7 +14,7 @@ const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(
 const val = (k: string, d: string) => localStorage.getItem('pl.' + k) || d
 
 export type Tab = 'signals' | 'track' | 'journal' | 'backtest' | 'lessons' | 'panel'
-export type Page = 'chart' | 'signals' | 'replay' | 'journal' | 'more' | 'plan' | 'track' | 'backtest' | 'lessons' | 'panel' | 'settings' | 'demo' | 'alerts'
+export type Page = 'today' | 'chart' | 'signals' | 'replay' | 'journal' | 'more' | 'plan' | 'track' | 'backtest' | 'lessons' | 'panel' | 'settings' | 'demo' | 'alerts'
 interface S {
   app: AppState | null; error: string | null; login: { configured?: boolean } | null
   sym: Sym; tf: TF; tool: Tool; layers: Record<Layer, boolean>; theme: 'dark' | 'light'
@@ -27,10 +27,11 @@ interface S {
   setSym: (s: Sym) => void; setTf: (t: TF) => void; toggle: (l: Layer) => void; setTheme: (t: 'dark' | 'light') => void; say: (m: string) => void
   saveSettings: (p: Partial<Settings>) => Promise<void>
 }
+const isMobile = () => innerWidth < 900 || (innerHeight < 480 && matchMedia('(pointer: coarse)').matches)
 let toastT = 0
 export const useApp = create<S>((set, g) => ({
   app: null, error: null, login: null, sym: val('sym', 'XAUUSD') as Sym, tf: val('tf', 'M30') as TF, tool: 'cross', layers: load('layers', DEF), theme: val('theme', 'dark') as 'dark',
-  page: 'chart', tab: null, side: val('side', '1') === '1', panelH: Number(val('panelH', '320')), sel: null, selBusy: false, learn: null, tour: false, toast: null, journalFor: null, rev: 0, ticks: {}, online: true,
+  page: isMobile() ? 'today' : 'chart', tab: null, side: val('side', '1') === '1', panelH: Number(val('panelH', '320')), sel: null, selBusy: false, learn: null, tour: false, toast: null, journalFor: null, rev: 0, ticks: {}, online: true,
   set: (p) => set(p),
   refresh: async () => { try { const app = await get<AppState>('/state'); setTz(app.settings.tz); set({ app, error: null, online: true }) } catch (e: any) { set({ online: false, error: e.message }) } },
   pick: async (id, kind, go = true) => {
@@ -48,7 +49,6 @@ export const useApp = create<S>((set, g) => ({
 }))
 export const useMobile = () => { const [m, s] = useState(isMobile()); useEffect(() => { const f = () => s(isMobile()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, []); return m }
 import { useEffect, useState } from 'react'
-const isMobile = () => innerWidth < 900 || (innerHeight < 480 && matchMedia('(pointer: coarse)').matches)
 
 /** Live messages from the server, with automatic reconnect. */
 export function connect() {

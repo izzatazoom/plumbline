@@ -3,6 +3,7 @@ import datetime as dt, time
 from zoneinfo import ZoneInfo
 from engine import sessions as S, trade as TR
 from engine.backtest import stats
+from . import practice as PA
 
 MOODS = ("Calm", "Confident", "Unsure", "Rushed", "Frustrated", "Tired")
 FEW = 30
@@ -51,7 +52,7 @@ def rows(db):
 
 def view(db):
     js = rows(db)
-    done = [j for j in js if j["r"] is not None]
+    done = [j for j in js if j["r"] is not None and j["account"] not in PA.ALL]          # your own trades are judged apart from the practice account
     pat = []
     for key, nm in (("session", "Session"), ("grade", "Grade"), ("day", "Day"), ("mood", "Mood")):
         for v in dict.fromkeys(j[key] for j in done if j[key]):
@@ -59,7 +60,8 @@ def view(db):
             pat.append(dict(group=nm, name=v, few=len(z) < FEW, **stats.summary(z)))
     both = [j for j in done if j["system_r"] is not None]
     cmp_ = dict(n=len(both), mine=round(sum(j["r"] for j in both) / len(both), 3), system=round(sum(j["system_r"] for j in both) / len(both), 3)) if both else None
-    return dict(rows=js, summary=stats.summary([j["r"] for j in done][::-1]), patterns=pat, compare=cmp_, moods=MOODS, few=FEW)
+    acc = lambda a: dict(p, account=a, summary=stats.summary([j["r"] for j in js if j["account"] == a and j["r"] is not None][::-1])) if (p := PA.state(db, a)) else None
+    return dict(rows=js, practice=[z for z in map(acc, PA.ALL) if z], summary=stats.summary([j["r"] for j in done][::-1]), patterns=pat, compare=cmp_, moods=MOODS, few=FEW)
 
 
 def track(db, account, symbol):

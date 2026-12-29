@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 
 OPEN = {}
-URL = "http://localhost:8765/?debug=1"
+URL = "http://localhost:8791/?debug=1"      # a throwaway copy, never the real one
 
 
 def ctx(p, w, h, touch=False, tf="M30"):
@@ -12,7 +12,9 @@ def ctx(p, w, h, touch=False, tf="M30"):
     c.add_init_script(f"if(!localStorage.getItem('pl.toured')){{localStorage.setItem('pl.toured','1');localStorage.setItem('pl.tf','{tf}')}}")
     pg = c.new_page(); pg.errs = []
     pg.on("pageerror", lambda e: pg.errs.append(str(e))); pg.on("console", lambda m: pg.errs.append(m.text) if m.type == "error" else None)
-    pg.goto(URL); pg.wait_for_selector(".chart canvas"); pg.wait_for_selector(".chart-busy", state="detached", timeout=30000); pg.wait_for_timeout(700)
+    pg.goto(URL); pg.wait_for_selector(".ptabs, .desk")
+    if touch: pg.locator(".ptabs button", has_text="Chart").tap()       # phones open on Today
+    pg.wait_for_selector(".chart canvas"); pg.wait_for_selector(".chart-busy", state="detached", timeout=30000); pg.wait_for_timeout(700)
     return b, pg
 
 
@@ -46,7 +48,7 @@ def drawing(p, out):
     pg.keyboard.press("h"); pg.mouse.click(400, 520); pg.wait_for_timeout(150); out("horizontal line by clicking", pg.evaluate(shapes) == base + 2)
     pg.keyboard.press("x"); drag(600, 300, 760, 420); out("box", pg.evaluate(shapes) == base + 3)
     pg.keyboard.press("m"); drag(500, 300, 620, 500); out("measure shows but is not saved", pg.evaluate(shapes) == base + 3 and pg.evaluate("()=>!!window.__core.overlay.state.draft"))
-    pg.wait_for_timeout(400); pg.reload(); pg.wait_for_selector(".chart-busy", state="detached"); pg.wait_for_timeout(900); out("drawings are saved", pg.evaluate(shapes) == base + 3)
+    pg.wait_for_timeout(400); pg.reload(); pg.wait_for_function("()=>window.__core&&window.__core.bars.length>0"); pg.wait_for_timeout(900); out("drawings are saved", pg.evaluate(shapes) == base + 3)
     y = pg.evaluate("()=>{const k=window.__core,s=k.overlay.state.shapes.find(x=>x.kind==='hline');return k.series.priceToCoordinate(s.a.p)}"); bx = pg.locator(".chart").bounding_box()
     pg.mouse.click(bx["x"] + 40, bx["y"] + y); pg.wait_for_timeout(200); pg.keyboard.press("Delete"); pg.wait_for_timeout(200); out("select and delete one", pg.evaluate(shapes) == base + 2)
     pg.on("dialog", lambda d: d.accept()); pg.locator("button[aria-label='Clear drawings']").click(); pg.wait_for_timeout(300); out("clear all", pg.evaluate(shapes) == 0)
@@ -102,6 +104,8 @@ def run(f):
 
 
 if __name__ == "__main__":
+    import trycopy
+    trycopy.start(8791)
     with ThreadPoolExecutor(4) as ex: rows = [r for x in ex.map(run, (paging, drawing, signal, phone)) for r in x]
     for ok, n, note in rows: print("ok  " if ok else "FAIL", n, note if not ok or note else "")
     print(sum(r[0] for r in rows), "of", len(rows), "passed")

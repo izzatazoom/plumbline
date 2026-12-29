@@ -20,6 +20,7 @@ class Mt5Error(RuntimeError):
 class Mt5Source:
     name = "mt5"
     label = "Pepperstone prices"
+    program = "MT5"
 
     def __init__(self):
         self.mt5 = None

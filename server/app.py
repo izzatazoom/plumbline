@@ -4,13 +4,13 @@ from pathlib import Path
 import numpy as np
 from dotenv import load_dotenv
 from fastapi import Body, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from engine import explain as X, lessons as L, news, panel as N, pipeline as P, sessions as S, trade as TR
 from engine.backtest import rules, stats
 from engine.config import ALL_TF, CONTRACT, DATA, MARKETS, REPORTS, ROOT, TF_MIN
 from engine.timeutil import NY, to_wall
-from . import alerts as A, demo, journal as J
+from . import alerts as A, demo, journal as J, power, today as TD
 from .db import DB
 from .live import Live, Playback, hours_missed, market_open
 from .market import Market
@@ -105,6 +105,9 @@ def create(playback=None, speed=60.0, live=True, db=None):
         proxied = "x-forwarded-for" in req.headers          # behind a tunnel everything looks local, so ask for the password
         if req.url.path.startswith("/api/") and req.url.path != "/api/login" and (not allowed(host, req.cookies) or (proxied and not allowed("", req.cookies))):
             return JSONResponse(dict(detail="login", configured=bool(token)), 401)
+        name = req.headers.get("host", "").split(":")[0]
+        if req.method == "GET" and not req.url.path.startswith("/api/") and name.endswith(".ts.net") and req.headers.get("x-forwarded-proto") != "https":
+            return RedirectResponse(f"https://{name}{req.url.path}", 307)      # phones can only install the app from the secure address
         r = await nxt(req)
         r.headers["X-Frame-Options"] = "SAMEORIGIN"
         r.headers["Referrer-Policy"] = "no-referrer"
@@ -271,7 +274,7 @@ def create(playback=None, speed=60.0, live=True, db=None):
     # ---------------------------------------------------------------- results
     @app.get("/api/track")
     def track(kind: str = "backtest", symbol: str | None = None):
-        if kind == "journal-real" or kind == "journal-demo":
+        if kind in ("journal-real", "journal-demo", "journal-auto", "journal-noise"):
             return ok(J.track(db, kind.split("-")[1], symbol))
         rows = db.signals(kind, symbol, unseen=1 if kind == "backtest" else None)[::-1]
         done = [x for x in rows if x["status"] not in ("open", "expired")]
@@ -400,6 +403,12 @@ def create(playback=None, speed=60.0, live=True, db=None):
     def replay_progress():
         return ok(rp.progress())
 
+    @app.get("/api/today")
+    def today():
+        t = int(eng.now())
+        rows, ns = news.live() if not pb else (news.history(), "past")
+        return ok(TD.view(db, m, eng.status(), next_sessions(t), rows, ns, t, power.battery() if live else None))
+
     # ---------------------------------------------------------------- journal
     @app.get("/api/journal")
     def journal():
@@ -414,6 +423,8 @@ def create(playback=None, speed=60.0, live=True, db=None):
 
     @app.delete("/api/journal/{n}")
     def journal_del(n: int):
+        if db.q("SELECT 1 FROM journal WHERE n=? AND account IN ('auto','noise')", n):
+            raise HTTPException(400, "Practice account trades are never deleted.")
         db.x("DELETE FROM journal WHERE n=?", n)
         return ok(dict(ok=True))
 
@@ -481,7 +492,7 @@ def create(playback=None, speed=60.0, live=True, db=None):
     @app.post("/api/demo/start")
     def demo_start():
         if not eng.src:
-            raise HTTPException(400, "Connect MT5 first: open the MT5 desktop app and log in to your demo account.")
+            raise HTTPException(400, "Live prices are not connected yet.")
         return ok(demo.start(db, m))
 
     @app.post("/api/demo/expiry")
@@ -546,6 +557,7 @@ def main():
     ap.add_argument("--lan", action="store_true", help="also allow your phones on the same Wi-Fi (password required)")
     ap.add_argument("--playback", help="practice: replay past prices as if live, e.g. 2026-10-05T07:00")
     ap.add_argument("--speed", type=float, default=60)
+    ap.add_argument("--try-copy", metavar="FILE", help="for the test tools: a separate database, no live prices and no alerts")
     z = ap.parse_args()
     if z.lan and not (os.environ.get("APP_PASSWORD") or "").strip():
         sys.exit("Set APP_PASSWORD in the .env file before allowing other devices.")
@@ -557,8 +569,8 @@ def main():
             sys.exit(3)
     import uvicorn
     pb = int(np.datetime64(z.playback, "s").astype(np.int64)) if z.playback else None
-    db = DB(DATA / "practice.db") if pb else DB()
-    app = create(pb, z.speed, db=db)
+    db = DB(z.try_copy) if z.try_copy else DB(DATA / "practice.db") if pb else DB()
+    app = create(pb, z.speed, live=not z.try_copy, db=db)
     import_backtest(app.state.market, db)
     print(f"\n  Plumbline is running: http://localhost:{z.port}\n", flush=True)
     uvicorn.run(app, host="0.0.0.0" if z.lan else "127.0.0.1", port=z.port, log_level="warning")

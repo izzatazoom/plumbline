@@ -15,3 +15,7 @@
 | The 24-strategy vote does not filter signals | Past Nasdaq setups it agreed with did worse than the rest, gold went the other way, and neither is clear |
 | The unchanged strategy is tested on other markets, with the rules fixed before reading the prices | It is the only fair test available without waiting years for new trades |
 | Phone access goes through a private network, with a password on top | The app is never on the public internet |
+| Published rules are tested exactly as published, with the way of judging fixed before the run | Adjusting them would turn a fair test into tuning |
+| Each new idea gets its own paper account | The original record stays clean |
+| Paper trades are measured inside the app, never sent to a broker | The project contains no order code, and a test checks for it |
+| The cTrader connection accepts only a view-only key and only a demo account | Price access should never be able to become trading access |

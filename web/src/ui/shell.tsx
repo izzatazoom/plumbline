@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bell, BookOpen, BoxSelect, ChevronDown, CandlestickChart, Crosshair, Eraser, FlaskConical, History, Keyboard, Layers, List, Map as MapIcon, Menu, Minus, MoreHorizontal, NotebookPen, PanelBottom, PanelRight, Play, Ruler, Settings2, Slash, X } from 'lucide-react'
+import { Bell, BookOpen, BoxSelect, ChevronDown, CandlestickChart, Crosshair, Eraser, FlaskConical, House, Keyboard, Layers, List, Map as MapIcon, Menu, Minus, MoreHorizontal, NotebookPen, PanelBottom, PanelRight, Play, Ruler, Settings2, Slash, X } from 'lucide-react'
 import { LAYERS, useApp, type Page, type Tab } from '../store'
 import { TF_LABEL, TFS, type Sym, type TF } from '../api'
 import type { Tool } from '../chart/core'
@@ -64,7 +64,7 @@ export function BottomBar({ children }: { children: ReactNode }) {
     {tab && <div className="bottom-body">{children}</div>}
   </section>
 }
-const PH: [Page, string, ReactNode][] = [['chart', 'Chart', <CandlestickChart size={20} strokeWidth={1.7} />], ['signals', 'Signals', <List size={20} strokeWidth={1.7} />], ['replay', 'Replay', <History size={20} strokeWidth={1.7} />], ['journal', 'Journal', <NotebookPen size={20} strokeWidth={1.7} />], ['more', 'More', <Menu size={20} strokeWidth={1.7} />]]
+const PH: [Page, string, ReactNode][] = [['today', 'Today', <House size={20} strokeWidth={1.7} />], ['chart', 'Chart', <CandlestickChart size={20} strokeWidth={1.7} />], ['signals', 'Signals', <List size={20} strokeWidth={1.7} />], ['journal', 'Journal', <NotebookPen size={20} strokeWidth={1.7} />], ['more', 'More', <Menu size={20} strokeWidth={1.7} />]]
 export function PhoneTabs() {
   const { page, set } = useApp(), main = PH.some(([p]) => p === page) ? page : 'more'
   return <nav className="ptabs" aria-label="Main">{PH.map(([p, n, i]) => <button key={p} className={main === p ? 'on' : ''} aria-current={main === p ? 'page' : undefined} onClick={() => set({ page: p })}>{i}<span>{n}</span></button>)}</nav>
